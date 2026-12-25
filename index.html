@@ -4,100 +4,133 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Смета за 5 минут</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @import "tailwindcss/theme.css" layer(theme);
+    @import "tailwindcss/utilities.css" layer(utilities);
+    @theme static {
+      --color-primary: #0f766e;
+      --color-on-primary: #ffffff;
+      --color-primary-container: #cef6ef;
+      --color-on-primary-container: #003731;
+      --color-surface: #f3f8f7;
+      --color-surface-container-lowest: #ffffff;
+      --color-on-surface: #172522;
+      --color-on-surface-variant: #435653;
+      --color-outline: #697d79;
+      --color-outline-variant: #c7d8d4;
+      --color-error: #a32319;
+      --font-sans: system-ui, sans-serif;
+      --text-display: clamp(1.75rem, 4vw, 2.5rem);
+      --text-headline: clamp(1.75rem, 4vw, 2.375rem);
+      --text-title: 1.25rem;
+      --text-body: 1rem;
+      --text-label: 0.875rem;
+      --radius-field: 8px;
+      --radius-panel: 16px;
+      --radius-action: 28px;
+      --shadow-level-1: 0 1px 3px #142e2920, 0 1px 2px #142e2910;
+    }
+  </style>
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
 </head>
-<body>
-  <main class="page">
+<body class="bg-surface font-sans text-body text-on-surface">
+  <main class="page mx-auto w-full max-w-[1440px] px-2 py-6 sm:px-4 md:px-6 md:py-8 lg:px-8 lg:py-12 [overflow-wrap:anywhere] [&_label]:min-w-0 [&_label]:grid-cols-1 [&_input]:max-w-full [&_select]:max-w-full [&_textarea]:max-w-full">
     <header class="page-header">
-      <h1>Смета за 5 минут</h1>
+      <h1 class="text-display text-primary">Смета за 5 минут</h1>
       <p>Заполните реквизиты и добавьте позиции — суммы посчитаются автоматически.</p>
     </header>
-    <h1 id="print-title" class="print-only"></h1>
+    <div id="print-title" class="print-only font-bold" role="heading" aria-level="1"></div>
 
-    <section class="card" aria-labelledby="details-heading">
-      <h2 id="details-heading">Реквизиты</h2>
-      <div class="details-grid">
-        <label>От кого<input name="sender" type="text" placeholder="Ваше имя или компания"></label>
-        <label>Для кого<input name="recipient" type="text" placeholder="Имя клиента или компания"></label>
-        <label>Номер сметы<input name="estimate-number" type="text" placeholder="Например, 001"></label>
-        <label>Дата<input id="estimate-date" name="estimate-date" type="date"></label>
-      </div>
-    </section>
+    <div class="grid grid-cols-1 items-start gap-x-6 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)] print:block">
+      <div class="min-w-0">
+        <section class="card mb-6 rounded-panel bg-surface-container-lowest p-4 md:p-6 shadow-level-1 print:shadow-none" aria-labelledby="details-heading">
+          <h2 class="text-title" id="details-heading">Реквизиты</h2>
+          <div class="details-grid grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-x-6">
+            <label class="text-label font-semibold">От кого<input name="sender" type="text" placeholder="Ваше имя или компания"></label>
+            <label class="text-label font-semibold">Для кого<input name="recipient" type="text" placeholder="Имя клиента или компания"></label>
+            <label class="text-label font-semibold">Номер сметы<input name="estimate-number" type="text" placeholder="Например, 001"></label>
+            <label class="text-label font-semibold">Дата<input id="estimate-date" name="estimate-date" type="date"></label>
+          </div>
+        </section>
 
-    <section class="card positions" aria-labelledby="positions-heading">
-      <h2 id="positions-heading">Позиции</h2>
-      <table>
-        <caption class="visually-hidden">Позиции сметы с автоматическим расчётом суммы</caption>
-        <thead><tr>
-          <th scope="col">Наименование</th><th scope="col">Количество</th>
-          <th scope="col">Единица</th><th scope="col" id="price-heading">Цена, ₸</th>
-          <th scope="col" class="amount-heading">Сумма</th>
-          <th scope="col"><span class="visually-hidden">Удаление</span></th>
-        </tr></thead>
-        <tbody id="items"></tbody>
-      </table>
-      <button id="add-item" class="add-button" type="button">+ Добавить позицию</button>
-      <div class="adjustments">
-        <label>Скидка, %<input id="discount-rate" type="text" inputmode="decimal" value="0" autocomplete="off"></label>
-        <div class="vat-controls">
-          <label>Режим НДС<select id="vat-mode"><option value="manual">Ручная ставка</option><option value="export-zero">Экспортные товары — НДС 0 %</option></select></label>
-          <label id="vat-rate-control">НДС, %<input id="vat-rate" type="text" inputmode="decimal" value="0" autocomplete="off"></label>
-        </div>
-        <label>Валюта<select id="currency"><option value="₸">₸</option><option value="₽">₽</option><option value="$">$</option><option value="€">€</option></select></label>
+        <section class="card positions mb-6 rounded-panel bg-surface-container-lowest p-4 md:p-6 shadow-level-1 print:shadow-none" aria-labelledby="positions-heading">
+          <h2 class="text-title" id="positions-heading">Позиции</h2>
+          <table class="max-xl:block xl:[&_td]:px-1 xl:[&_td]:py-2 xl:[&_td]:border-0 xl:[&_td]:border-t xl:[&_td]:border-solid xl:[&_td]:border-outline-variant">
+            <caption class="visually-hidden">Позиции сметы с автоматическим расчётом суммы</caption>
+            <thead class="max-xl:hidden print:table-header-group"><tr>
+              <th scope="col">Наименование</th><th scope="col">Количество</th>
+              <th scope="col">Единица</th><th scope="col" id="price-heading">Цена, ₸</th>
+              <th scope="col" class="amount-heading">Сумма</th>
+              <th scope="col"><span class="visually-hidden">Удаление</span></th>
+            </tr></thead>
+            <tbody id="items" class="max-xl:block max-xl:w-full"></tbody>
+          </table>
+          <button id="add-item" class="border border-solid transition-colors rounded-action px-6 py-2 border-primary max-sm:w-full bg-surface-container-lowest text-primary hover:bg-primary-container add-button" type="button">+ Добавить позицию</button>
+          <div class="adjustments grid grid-cols-1 items-start gap-4 sm:grid-cols-[1fr_2fr_1fr]">
+            <label class="text-label font-semibold">Скидка, %<input id="discount-rate" type="text" inputmode="decimal" value="0" autocomplete="off"></label>
+            <div class="vat-controls grid-cols-1">
+              <label class="text-label font-semibold">Режим НДС<select id="vat-mode"><option value="manual">Ручная ставка</option><option value="export-zero">Экспортные товары — НДС 0 %</option></select></label>
+              <label class="text-label font-semibold" id="vat-rate-control">НДС, %<input id="vat-rate" type="text" inputmode="decimal" value="0" autocomplete="off"></label>
+            </div>
+            <label class="text-label font-semibold">Валюта<select id="currency"><option value="₸">₸</option><option value="₽">₽</option><option value="$">$</option><option value="€">€</option></select></label>
+          </div>
+        </section>
       </div>
-    </section>
-
-    <section class="total-card" aria-labelledby="total-heading">
-      <dl class="summary">
-        <div class="summary-row"><dt>Сумма</dt><dd id="subtotal">0 ₸</dd></div>
-        <div class="summary-row" id="discount-row" hidden><dt>Скидка</dt><dd id="discount-amount">0 ₸</dd></div>
-        <div class="summary-row" id="discounted-row" hidden><dt>Сумма со скидкой</dt><dd id="discounted-amount">0 ₸</dd></div>
-        <div class="summary-row" id="vat-row" hidden><dt id="vat-summary-label">НДС</dt><dd id="vat-amount">0 ₸</dd></div>
-      </dl>
-      <div class="total-line">
-        <h2 id="total-heading">Итого к оплате</h2>
-        <output id="total" aria-live="polite" aria-atomic="true">0 ₸</output>
+      <div class="min-w-0">
+        <section class="total-card mb-6 rounded-panel bg-primary-container text-on-primary-container p-4 sm:p-6" aria-labelledby="total-heading">
+          <dl class="summary">
+            <div class="summary-row"><dt>Сумма</dt><dd id="subtotal">0 ₸</dd></div>
+            <div class="summary-row" id="discount-row" hidden><dt>Скидка</dt><dd id="discount-amount">0 ₸</dd></div>
+            <div class="summary-row" id="discounted-row" hidden><dt>Сумма со скидкой</dt><dd id="discounted-amount">0 ₸</dd></div>
+            <div class="summary-row" id="vat-row" hidden><dt id="vat-summary-label">НДС</dt><dd id="vat-amount">0 ₸</dd></div>
+          </dl>
+          <div class="total-line flex-col sm:flex-row lg:flex-col">
+            <h2 class="text-title" id="total-heading">Итого к оплате</h2>
+            <output id="total" class="max-w-full" aria-live="polite" aria-atomic="true">0 ₸</output>
+          </div>
+          <p id="amount-in-words" class="amount-in-words" aria-live="polite" aria-atomic="true" hidden></p>
+          <div class="prepayment-control sm:max-w-80 lg:max-w-none">
+            <label class="text-label font-semibold" for="prepayment" id="prepayment-label">Предоплата, ₸</label>
+            <input id="prepayment" type="text" inputmode="decimal" value="0" autocomplete="off">
+          </div>
+          <p id="prepayment-warning" class="prepayment-warning text-error" role="status" hidden>Предоплата больше суммы сметы</p>
+          <dl id="payment-summary" class="payment-summary" aria-live="polite" aria-atomic="true" hidden>
+            <div class="summary-row"><dt>Предоплата</dt><dd id="prepayment-amount">0 ₸</dd></div>
+            <div class="summary-row balance-row flex-col sm:flex-row lg:flex-col"><dt>Остаток к оплате</dt><dd id="balance" class="max-w-full">0 ₸</dd></div>
+          </dl>
+        </section>
+        <section class="card exchange-card mb-6 rounded-panel bg-surface-container-lowest p-4 md:p-6 shadow-level-1 print:shadow-none" aria-labelledby="exchange-heading">
+          <h2 class="text-title" id="exchange-heading">Пересчёт в другую валюту</h2>
+          <div class="exchange-controls grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
+            <label class="text-label font-semibold">Валюта пересчёта
+              <select id="exchange-currency">
+                <option value="USD">Доллары США (USD)</option>
+                <option value="MUR">Маврикийские рупии (MUR)</option>
+                <option value="CNY">Китайские юани (CNY)</option>
+              </select>
+            </label>
+            <label class="text-label font-semibold"><span id="exchange-rate-label">Курс: 1 USD в ₸</span>
+              <input id="exchange-rate" type="text" inputmode="decimal" autocomplete="off" placeholder="Введите курс" aria-describedby="exchange-hint">
+            </label>
+          </div>
+          <p id="exchange-hint" class="exchange-hint">Введите курс вручную: сколько единиц валюты сметы стоит 1 единица выбранной валюты. Курсы из интернета не загружаются.</p>
+          <p id="exchange-status" role="status">Для пересчёта введите курс больше нуля.</p>
+          <div id="exchange-result" aria-live="polite" aria-atomic="true" hidden>
+            <p id="exchange-rate-summary"></p>
+            <p class="exchange-total">Итого в другой валюте: <output id="exchange-total"></output></p>
+          </div>
+        </section>
       </div>
-      <p id="amount-in-words" class="amount-in-words" aria-live="polite" aria-atomic="true" hidden></p>
-      <div class="prepayment-control">
-        <label for="prepayment" id="prepayment-label">Предоплата, ₸</label>
-        <input id="prepayment" type="text" inputmode="decimal" value="0" autocomplete="off">
-      </div>
-      <p id="prepayment-warning" class="prepayment-warning" role="status" hidden>Предоплата больше суммы сметы</p>
-      <dl id="payment-summary" class="payment-summary" aria-live="polite" aria-atomic="true" hidden>
-        <div class="summary-row"><dt>Предоплата</dt><dd id="prepayment-amount">0 ₸</dd></div>
-        <div class="summary-row balance-row"><dt>Остаток к оплате</dt><dd id="balance">0 ₸</dd></div>
-      </dl>
-    </section>
-    <section class="card exchange-card" aria-labelledby="exchange-heading">
-      <h2 id="exchange-heading">Пересчёт в другую валюту</h2>
-      <div class="exchange-controls">
-        <label>Валюта пересчёта
-          <select id="exchange-currency">
-            <option value="USD">Доллары США (USD)</option>
-            <option value="MUR">Маврикийские рупии (MUR)</option>
-            <option value="CNY">Китайские юани (CNY)</option>
-          </select>
-        </label>
-        <label><span id="exchange-rate-label">Курс: 1 USD в ₸</span>
-          <input id="exchange-rate" type="text" inputmode="decimal" autocomplete="off" placeholder="Введите курс" aria-describedby="exchange-hint">
-        </label>
-      </div>
-      <p id="exchange-hint" class="exchange-hint">Введите курс вручную: сколько единиц валюты сметы стоит 1 единица выбранной валюты. Курсы из интернета не загружаются.</p>
-      <p id="exchange-status" role="status">Для пересчёта введите курс больше нуля.</p>
-      <div id="exchange-result" aria-live="polite" aria-atomic="true" hidden>
-        <p id="exchange-rate-summary"></p>
-        <p class="exchange-total">Итого в другой валюте: <output id="exchange-total"></output></p>
-      </div>
-    </section>
-    <section class="card comment-card" aria-labelledby="comment-heading">
-      <h2 id="comment-heading">Комментарий</h2>
+    </div>
+    <section class="card comment-card mb-6 rounded-panel bg-surface-container-lowest p-4 md:p-6 shadow-level-1 print:shadow-none" aria-labelledby="comment-heading">
+      <h2 class="text-title" id="comment-heading"><label for="comment">Комментарий</label></h2>
       <textarea id="comment" aria-labelledby="comment-heading" rows="4" placeholder="Сроки выполнения, условия оплаты и другие договорённости"></textarea>
       <p id="print-comment" class="print-only"></p>
     </section>
     <p class="signature print-only">Подпись ____________________</p>
-    <section class="card mb-6 rounded-panel bg-surface-container-lowest p-4 min-[901px]:p-6 shadow-level-1 print:hidden" aria-labelledby="about-heading">
+    <section class="card mb-6 rounded-panel bg-surface-container-lowest p-4 md:p-6 shadow-level-1 print:hidden" aria-labelledby="about-heading">
       <h2 class="text-title" id="about-heading">О проекте</h2>
       <p>«Смета за 5 минут» помогает предпринимателям и офисным сотрудникам быстро составить смету или коммерческое предложение и сохранить документ в формате PDF.</p>
       <ul class="my-4 list-disc space-y-2 pl-6 marker:text-primary">
@@ -111,14 +144,14 @@
         <figcaption class="mt-2 text-center text-label text-on-surface-variant">Пример сметы в приложении «Смета за 5 минут»</figcaption>
       </figure>
     </section>
-    <footer class="document-actions">
-      <button id="save-pdf" type="button">Сохранить PDF</button>
-      <button id="copy-whatsapp" class="secondary-button" type="button">Скопировать для WhatsApp</button>
-      <button id="new-estimate" class="secondary-button" type="button">Новая смета</button>
+    <footer class="document-actions grid grid-cols-1 gap-4 sm:grid-cols-[auto_1fr_auto] sm:items-center [&_p]:col-span-full [&_button]:min-w-11 sm:[&_button]:px-4 lg:[&_button]:px-6">
+      <button id="save-pdf" type="button" class="border border-solid transition-colors rounded-action px-6 py-2 border-primary max-sm:w-full bg-primary text-on-primary hover:bg-on-primary-container">Печать / PDF</button>
+      <button id="copy-whatsapp" class="border border-solid transition-colors rounded-action px-6 py-2 border-primary max-sm:w-full bg-surface-container-lowest text-primary hover:bg-primary-container secondary-button" type="button">Скопировать для WhatsApp</button>
+      <button id="new-estimate" class="border border-solid transition-colors rounded-action px-6 py-2 border-primary max-sm:w-full bg-surface-container-lowest text-primary hover:bg-primary-container secondary-button" type="button">Новая смета</button>
       <p>В окне печати выберите «Сохранить как PDF».</p>
     </footer>
-    <p id="copy-status" class="feedback" role="status" aria-live="polite"></p>
-    <p id="storage-status" class="feedback" role="status" aria-live="polite"></p>
+    <p id="copy-status" class="feedback text-primary" role="status" aria-live="polite"></p>
+    <p id="storage-status" class="feedback text-primary" role="status" aria-live="polite"></p>
     <div id="manual-copy" class="manual-copy" hidden>
       <label for="share-text">Скопируйте текст вручную</label>
       <p id="manual-copy-hint">Выделите текст и скопируйте его через меню или Ctrl+C (⌘C на Mac).</p>
@@ -127,13 +160,13 @@
   </main>
 
   <template id="item-template">
-    <tr>
-      <td data-label="Наименование"><input class="item-name" type="text" aria-label="Наименование" placeholder="Товар или услуга"></td>
-      <td data-label="Количество"><input class="item-quantity" type="text" inputmode="decimal" aria-label="Количество" placeholder="0" autocomplete="off"></td>
-      <td data-label="Единица"><select class="item-unit" aria-label="Единица"><option value="шт">шт</option><option value="час">час</option><option value="услуга">услуга</option></select></td>
-      <td data-label="Цена, ₸"><input class="item-price" type="text" inputmode="decimal" aria-label="Цена, ₸" placeholder="0" autocomplete="off"></td>
-      <td data-label="Сумма" class="row-amount"><output class="item-amount">0 ₸</output></td>
-      <td class="remove-cell"><button class="remove-button" type="button" aria-label="Удалить позицию">✕</button></td>
+    <tr class="max-xl:grid max-xl:grid-cols-2 max-xl:gap-4 max-xl:border-x-0 max-xl:border-t-0 max-xl:border-b max-xl:border-solid max-xl:border-outline-variant max-xl:pb-4 max-xl:mb-4 max-xl:[&_td]:p-0 max-xl:[&_td]:border-0 sm:max-xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1.4fr)_44px] max-xl:[&_td]:block max-xl:[&_td]:min-w-0 max-xl:[&_td[data-label]]:before:block max-xl:[&_td[data-label]]:before:mb-2 max-xl:[&_td[data-label]]:before:text-label max-xl:[&_td[data-label]]:before:font-semibold max-xl:[&_td[data-label]]:before:content-[attr(data-label)]">
+      <td class="max-xl:col-span-full" data-label="Наименование"><label><span class="visually-hidden">Наименование</span><input class="item-name" type="text" aria-label="Наименование" placeholder="Товар или услуга"></label></td>
+      <td data-label="Количество"><label><span class="visually-hidden">Количество</span><input class="item-quantity" type="text" inputmode="decimal" aria-label="Количество" placeholder="0" autocomplete="off"></label></td>
+      <td data-label="Единица"><label><span class="visually-hidden">Единица</span><select class="item-unit max-xl:px-2" aria-label="Единица"><option value="шт">шт</option><option value="час">час</option><option value="услуга">услуга</option></select></label></td>
+      <td class="max-sm:col-span-full" data-label="Цена, ₸"><label><span class="visually-hidden">Цена, ₸</span><input class="item-price" type="text" inputmode="decimal" aria-label="Цена, ₸" placeholder="0" autocomplete="off"></label></td>
+      <td data-label="Сумма" class="row-amount max-sm:col-start-1 max-sm:row-start-4 max-sm:text-left max-xl:self-center xl:text-right"><output class="item-amount">0 ₸</output></td>
+      <td class="remove-cell max-xl:self-end max-sm:col-start-2 max-sm:row-start-4"><button class="border border-solid transition-colors rounded-field border-outline-variant text-error bg-surface-container-lowest hover:bg-surface remove-button" type="button" aria-label="Удалить позицию">✕</button></td>
     </tr>
   </template>
 </body>
