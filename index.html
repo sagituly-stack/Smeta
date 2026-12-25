@@ -97,12 +97,26 @@
       <p id="print-comment" class="print-only"></p>
     </section>
     <p class="signature print-only">Подпись ____________________</p>
-    <div class="document-actions">
+    <section class="card mb-6 rounded-panel bg-surface-container-lowest p-4 min-[901px]:p-6 shadow-level-1 print:hidden" aria-labelledby="about-heading">
+      <h2 class="text-title" id="about-heading">О проекте</h2>
+      <p>«Смета за 5 минут» помогает предпринимателям и офисным сотрудникам быстро составить смету или коммерческое предложение и сохранить документ в формате PDF.</p>
+      <ul class="my-4 list-disc space-y-2 pl-6 marker:text-primary">
+        <li>Расчёт итоговой суммы с учётом скидки и НДС.</li>
+        <li>Сумма прописью в тенге.</li>
+        <li>Экспорт в PDF и готовый текст для WhatsApp.</li>
+      </ul>
+      <a class="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4 hover:text-on-primary-container" href="https://github.com/sagituly-stack/Smeta" target="_blank" rel="noopener noreferrer">Репозиторий проекта на GitHub<span class="visually-hidden"> (откроется в новой вкладке)</span></a>
+      <figure class="mx-0 mb-0 mt-4">
+        <img class="block h-auto w-full rounded-field border border-solid border-outline-variant" src="images/screenshot.png" alt="Страница составления сметы с таблицей позиций и итоговой суммой" loading="lazy">
+        <figcaption class="mt-2 text-center text-label text-on-surface-variant">Пример сметы в приложении «Смета за 5 минут»</figcaption>
+      </figure>
+    </section>
+    <footer class="document-actions">
       <button id="save-pdf" type="button">Сохранить PDF</button>
       <button id="copy-whatsapp" class="secondary-button" type="button">Скопировать для WhatsApp</button>
       <button id="new-estimate" class="secondary-button" type="button">Новая смета</button>
       <p>В окне печати выберите «Сохранить как PDF».</p>
-    </div>
+    </footer>
     <p id="copy-status" class="feedback" role="status" aria-live="polite"></p>
     <p id="storage-status" class="feedback" role="status" aria-live="polite"></p>
     <div id="manual-copy" class="manual-copy" hidden>
