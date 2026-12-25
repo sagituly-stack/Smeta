@@ -120,7 +120,11 @@ function recalculate() {
     row.querySelector(".item-amount").textContent = formatMoney(amount);
     total = safeMoney(total + amount);
   }
-  const discount = safeMoney(total * (parseNumber(discountInput.value) / 100));
+  const discountRate = parseNumber(discountInput.value);
+  const validDiscount = discountRate >= 0 && discountRate <= 100;
+  discountInput.setAttribute("aria-invalid", String(!validDiscount));
+  document.querySelector("#discount-warning").hidden = validDiscount;
+  const discount = validDiscount ? safeMoney(total * (discountRate / 100)) : 0;
   const discounted = safeMoney(total - discount);
   const exportZero = vatModeInput.value === "export-zero";
   const vat = exportZero ? 0 : safeMoney(discounted * (parseNumber(vatInput.value) / 100));
@@ -144,6 +148,7 @@ function recalculate() {
   document.querySelector("#payment-summary").hidden = prepayment === 0;
   document.querySelector("#prepayment-warning").hidden = !(prepayment > 0 && prepayment > payable);
   updateExchange(payable);
+  document.querySelector("#share-text").value = buildShareText();
 }
 
 function addItem(focus = true, values = {}) {
@@ -153,6 +158,7 @@ function addItem(focus = true, values = {}) {
   }
   items.append(row);
   if (focus) row.querySelector(".item-name").focus();
+  if (restoringDraft) return;
   recalculate();
   saveDraft();
 }
@@ -242,6 +248,7 @@ recalculate();
 
 for (const eventName of ["input", "change"]) {
   document.addEventListener(eventName, event => {
+    if (event.target.matches(".details-grid input, #comment")) recalculate();
     if (event.target.matches(".details-grid input, .adjustments input, .adjustments select, .exchange-controls input, .exchange-controls select, #items input, #items select, #comment, #prepayment")) saveDraft();
   });
 }
@@ -250,8 +257,6 @@ function clearCopyFeedback() {
   copyAttempt++;
   clearTimeout(copyTimer);
   document.querySelector("#copy-status").textContent = "";
-  document.querySelector("#manual-copy").hidden = true;
-  document.querySelector("#share-text").value = "";
 }
 
 document.querySelector("#new-estimate").addEventListener("click", () => {
@@ -276,11 +281,11 @@ document.querySelector("#new-estimate").addEventListener("click", () => {
   clearCopyFeedback();
   addItem();
   restoringDraft = false;
+  recalculate();
   saveDraft();
 });
 
 function buildShareText() {
-  recalculate();
   const date = dateInput.value ? dateInput.value.split("-").reverse().join(".") : "—";
   const lines = [`Смета № ${draftFields.number.value.trim() || "—"} от ${date}`];
   if (draftFields.sender.value.trim()) lines.push(`От кого: ${draftFields.sender.value.trim()}`);
@@ -314,7 +319,8 @@ function buildShareText() {
 document.querySelector("#copy-whatsapp").addEventListener("click", async () => {
   clearCopyFeedback();
   const attempt = copyAttempt;
-  const text = buildShareText();
+  recalculate();
+  const text = document.querySelector("#share-text").value;
   try {
     if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") throw new Error("Clipboard unavailable");
     await navigator.clipboard.writeText(text);
@@ -324,7 +330,7 @@ document.querySelector("#copy-whatsapp").addEventListener("click", async () => {
   } catch {
     if (attempt !== copyAttempt) return;
     const field = document.querySelector("#share-text");
-    document.querySelector("#manual-copy").hidden = false;
+    document.querySelector("#copy-status").textContent = "Текст выделен. Скопируйте его вручную.";
     field.value = text;
     field.focus();
     field.select();

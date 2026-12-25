@@ -36,9 +36,9 @@
   <script src="script.js" defer></script>
 </head>
 <body class="bg-surface font-sans text-body text-on-surface">
-  <main class="page mx-auto w-full max-w-[1440px] px-2 py-6 sm:px-4 md:px-6 md:py-8 lg:px-8 lg:py-12 [overflow-wrap:anywhere] [&_label]:min-w-0 [&_label]:grid-cols-1 [&_input]:max-w-full [&_select]:max-w-full [&_textarea]:max-w-full">
-    <header class="page-header">
-      <h1 class="text-display text-primary">Смета за 5 минут</h1>
+  <main class="page [&_button]:min-h-11 [&_input]:min-h-11 [&_textarea]:min-h-11 [&_select]:min-h-11 mx-auto w-full max-w-[1440px] px-2 py-6 sm:px-4 md:px-6 md:py-8 lg:px-8 lg:py-12 [overflow-wrap:anywhere] [&_label]:min-w-0 [&_label]:grid-cols-1 [&_input]:max-w-full [&_select]:max-w-full [&_textarea]:max-w-full">
+    <header class="page-header flex min-w-0 flex-wrap items-baseline gap-x-6 break-words">
+      <h1 class="w-full text-display text-primary">Смета за 5 минут</h1>
       <p>Заполните реквизиты и добавьте позиции — суммы посчитаются автоматически.</p>
     </header>
     <div id="print-title" class="print-only font-bold" role="heading" aria-level="1"></div>
@@ -47,7 +47,7 @@
       <div class="min-w-0">
         <section class="card mb-6 rounded-panel bg-surface-container-lowest p-4 md:p-6 shadow-level-1 print:shadow-none" aria-labelledby="details-heading">
           <h2 class="text-title" id="details-heading">Реквизиты</h2>
-          <div class="details-grid grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-x-6">
+          <div class="details-grid grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-x-6">
             <label class="text-label font-semibold">От кого<input name="sender" type="text" placeholder="Ваше имя или компания"></label>
             <label class="text-label font-semibold">Для кого<input name="recipient" type="text" placeholder="Имя клиента или компания"></label>
             <label class="text-label font-semibold">Номер сметы<input name="estimate-number" type="text" placeholder="Например, 001"></label>
@@ -55,7 +55,7 @@
           </div>
         </section>
 
-        <section class="card positions mb-6 rounded-panel bg-surface-container-lowest p-4 md:p-6 shadow-level-1 print:shadow-none" aria-labelledby="positions-heading">
+        <section class="card positions min-w-0 break-words mb-6 rounded-panel bg-surface-container-lowest p-4 md:p-6 shadow-level-1 print:shadow-none" aria-labelledby="positions-heading">
           <h2 class="text-title" id="positions-heading">Позиции</h2>
           <table class="max-xl:block xl:[&_td]:px-1 xl:[&_td]:py-2 xl:[&_td]:border-0 xl:[&_td]:border-t xl:[&_td]:border-solid xl:[&_td]:border-outline-variant">
             <caption class="visually-hidden">Позиции сметы с автоматическим расчётом суммы</caption>
@@ -68,14 +68,22 @@
             <tbody id="items" class="max-xl:block max-xl:w-full"></tbody>
           </table>
           <button id="add-item" class="border border-solid transition-colors rounded-action px-6 py-2 border-primary max-sm:w-full bg-surface-container-lowest text-primary hover:bg-primary-container add-button" type="button">+ Добавить позицию</button>
-          <div class="adjustments grid grid-cols-1 items-start gap-4 sm:grid-cols-[1fr_2fr_1fr]">
-            <label class="text-label font-semibold">Скидка, %<input id="discount-rate" type="text" inputmode="decimal" value="0" autocomplete="off"></label>
-            <div class="vat-controls grid-cols-1">
+          <div class="adjustments grid grid-cols-1 items-start gap-4 sm:grid-cols-[1fr_2fr_1fr] md:grid-cols-[1fr_3fr_1fr]">
+            <div class="min-w-0">
+              <label class="text-label font-semibold">Скидка, %<input id="discount-rate" type="text" inputmode="decimal" value="0" autocomplete="off" aria-describedby="discount-warning"></label>
+              <p id="discount-warning" class="mt-2 text-label text-error!" role="status" hidden>Введите скидку от 0 до 100 %. Сейчас скидка не применяется.</p>
+            </div>
+            <div class="vat-controls grid-cols-1 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:has-[[hidden]]:grid-cols-1">
               <label class="text-label font-semibold">Режим НДС<select id="vat-mode"><option value="manual">Ручная ставка</option><option value="export-zero">Экспортные товары — НДС 0 %</option></select></label>
               <label class="text-label font-semibold" id="vat-rate-control">НДС, %<input id="vat-rate" type="text" inputmode="decimal" value="0" autocomplete="off"></label>
             </div>
             <label class="text-label font-semibold">Валюта<select id="currency"><option value="₸">₸</option><option value="₽">₽</option><option value="$">$</option><option value="€">€</option></select></label>
           </div>
+        </section>
+        <section class="card comment-card mb-6 rounded-panel bg-surface-container-lowest p-4 md:p-6 shadow-level-1 print:shadow-none" aria-labelledby="comment-heading">
+          <h2 class="text-title" id="comment-heading"><label for="comment">Комментарий</label></h2>
+          <textarea id="comment" class="placeholder:text-on-surface-variant" aria-labelledby="comment-heading" rows="4" placeholder="Сроки выполнения, условия оплаты и другие договорённости"></textarea>
+          <p id="print-comment" class="print-only"></p>
         </section>
       </div>
       <div class="min-w-0">
@@ -103,7 +111,7 @@
         </section>
         <section class="card exchange-card mb-6 rounded-panel bg-surface-container-lowest p-4 md:p-6 shadow-level-1 print:shadow-none" aria-labelledby="exchange-heading">
           <h2 class="text-title" id="exchange-heading">Пересчёт в другую валюту</h2>
-          <div class="exchange-controls grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
+          <div class="exchange-controls grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-1">
             <label class="text-label font-semibold">Валюта пересчёта
               <select id="exchange-currency">
                 <option value="USD">Доллары США (USD)</option>
@@ -122,13 +130,19 @@
             <p class="exchange-total">Итого в другой валюте: <output id="exchange-total"></output></p>
           </div>
         </section>
+        <section id="manual-copy" class="card manual-copy mb-6 rounded-panel bg-surface-container-lowest p-4 md:p-6 shadow-level-1 print:shadow-none" aria-labelledby="share-heading">
+          <h2 class="text-title" id="share-heading"><label for="share-text">Текст для WhatsApp</label></h2>
+          <textarea id="share-text" rows="8" readonly aria-describedby="manual-copy-hint"></textarea>
+          <p id="manual-copy-hint" class="mt-2 text-label">Нажмите «Скопировать для WhatsApp» ниже или выделите текст вручную.</p>
+          <div class="document-actions mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-1">
+            <button id="save-pdf" type="button" class="border border-solid transition-colors rounded-action px-6 py-2 border-primary max-sm:w-full bg-primary text-on-primary hover:bg-on-primary-container">Печать / PDF</button>
+            <button id="copy-whatsapp" class="border border-solid transition-colors rounded-action px-6 py-2 border-primary max-sm:w-full bg-surface-container-lowest text-primary hover:bg-primary-container secondary-button" type="button">Скопировать для WhatsApp</button>
+          </div>
+          <p>В окне печати выберите «Сохранить как PDF».</p>
+          <p id="copy-status" class="feedback text-primary" role="status" aria-live="polite"></p>
+        </section>
       </div>
     </div>
-    <section class="card comment-card mb-6 rounded-panel bg-surface-container-lowest p-4 md:p-6 shadow-level-1 print:shadow-none" aria-labelledby="comment-heading">
-      <h2 class="text-title" id="comment-heading"><label for="comment">Комментарий</label></h2>
-      <textarea id="comment" aria-labelledby="comment-heading" rows="4" placeholder="Сроки выполнения, условия оплаты и другие договорённости"></textarea>
-      <p id="print-comment" class="print-only"></p>
-    </section>
     <p class="signature print-only">Подпись ____________________</p>
     <section class="card mb-6 rounded-panel bg-surface-container-lowest p-4 md:p-6 shadow-level-1 print:hidden" aria-labelledby="about-heading">
       <h2 class="text-title" id="about-heading">О проекте</h2>
@@ -144,23 +158,14 @@
         <figcaption class="mt-2 text-center text-label text-on-surface-variant">Пример сметы в приложении «Смета за 5 минут»</figcaption>
       </figure>
     </section>
-    <footer class="document-actions grid grid-cols-1 gap-4 sm:grid-cols-[auto_1fr_auto] sm:items-center [&_p]:col-span-full [&_button]:min-w-11 sm:[&_button]:px-4 lg:[&_button]:px-6">
-      <button id="save-pdf" type="button" class="border border-solid transition-colors rounded-action px-6 py-2 border-primary max-sm:w-full bg-primary text-on-primary hover:bg-on-primary-container">Печать / PDF</button>
-      <button id="copy-whatsapp" class="border border-solid transition-colors rounded-action px-6 py-2 border-primary max-sm:w-full bg-surface-container-lowest text-primary hover:bg-primary-container secondary-button" type="button">Скопировать для WhatsApp</button>
+    <footer class="document-actions flex flex-wrap justify-end">
       <button id="new-estimate" class="border border-solid transition-colors rounded-action px-6 py-2 border-primary max-sm:w-full bg-surface-container-lowest text-primary hover:bg-primary-container secondary-button" type="button">Новая смета</button>
-      <p>В окне печати выберите «Сохранить как PDF».</p>
     </footer>
-    <p id="copy-status" class="feedback text-primary" role="status" aria-live="polite"></p>
     <p id="storage-status" class="feedback text-primary" role="status" aria-live="polite"></p>
-    <div id="manual-copy" class="manual-copy" hidden>
-      <label for="share-text">Скопируйте текст вручную</label>
-      <p id="manual-copy-hint">Выделите текст и скопируйте его через меню или Ctrl+C (⌘C на Mac).</p>
-      <textarea id="share-text" rows="10" readonly aria-describedby="manual-copy-hint"></textarea>
-    </div>
   </main>
 
   <template id="item-template">
-    <tr class="max-xl:grid max-xl:grid-cols-2 max-xl:gap-4 max-xl:border-x-0 max-xl:border-t-0 max-xl:border-b max-xl:border-solid max-xl:border-outline-variant max-xl:pb-4 max-xl:mb-4 max-xl:[&_td]:p-0 max-xl:[&_td]:border-0 sm:max-xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1.4fr)_44px] max-xl:[&_td]:block max-xl:[&_td]:min-w-0 max-xl:[&_td[data-label]]:before:block max-xl:[&_td[data-label]]:before:mb-2 max-xl:[&_td[data-label]]:before:text-label max-xl:[&_td[data-label]]:before:font-semibold max-xl:[&_td[data-label]]:before:content-[attr(data-label)]">
+    <tr class="min-w-0 break-words max-xl:grid max-xl:grid-cols-2 max-xl:gap-4 max-xl:border-x-0 max-xl:border-t-0 max-xl:border-b max-xl:border-solid max-xl:border-outline-variant max-xl:pb-4 max-xl:mb-4 max-xl:[&_td]:p-0 max-xl:[&_td]:border-0 sm:max-xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1.4fr)_44px] max-xl:[&_td]:block max-xl:[&_td]:min-w-0 max-xl:[&_td[data-label]]:before:block max-xl:[&_td[data-label]]:before:mb-2 max-xl:[&_td[data-label]]:before:text-label max-xl:[&_td[data-label]]:before:font-semibold max-xl:[&_td[data-label]]:before:content-[attr(data-label)]">
       <td class="max-xl:col-span-full" data-label="Наименование"><label><span class="visually-hidden">Наименование</span><input class="item-name" type="text" aria-label="Наименование" placeholder="Товар или услуга"></label></td>
       <td data-label="Количество"><label><span class="visually-hidden">Количество</span><input class="item-quantity" type="text" inputmode="decimal" aria-label="Количество" placeholder="0" autocomplete="off"></label></td>
       <td data-label="Единица"><label><span class="visually-hidden">Единица</span><select class="item-unit max-xl:px-2" aria-label="Единица"><option value="шт">шт</option><option value="час">час</option><option value="услуга">услуга</option></select></label></td>

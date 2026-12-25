@@ -53,9 +53,7 @@ th:first-child { padding-left: 0; }
 #exchange-result[hidden], #exchange-status[hidden] { display: none; }
 .feedback { margin-top: 12px; }
 .feedback:empty { display: none; }
-.manual-copy { margin-top: 20px; padding: 20px; background: #fff; border: 1px solid #e1e6ee; border-radius: 12px; }
 .manual-copy[hidden] { display: none; }
-.manual-copy p { margin: 8px 0 12px; font-size: 14px; }
 
 @page { size: A4 portrait; margin: 14mm; }
 
