@@ -39,7 +39,11 @@
   <main class="page [&_button]:min-h-11 [&_input]:min-h-11 [&_textarea]:min-h-11 [&_select]:min-h-11 mx-auto w-full max-w-[1440px] px-2 py-6 sm:px-4 md:px-6 md:py-8 lg:px-8 lg:py-12 [overflow-wrap:anywhere] [&_label]:min-w-0 [&_label]:grid-cols-1 [&_input]:max-w-full [&_select]:max-w-full [&_textarea]:max-w-full">
     <header class="page-header flex min-w-0 flex-wrap items-baseline gap-x-6 break-words">
       <h1 class="w-full text-display text-primary">Смета за 5 минут</h1>
-      <p>Заполните реквизиты и добавьте позиции — суммы посчитаются автоматически.</p>
+      <div class="grid w-full justify-items-start gap-2">
+        <p id="greeting" class="text-title font-semibold"></p>
+        <p id="estimate-tip" aria-live="polite"></p>
+        <button id="next-tip" type="button" class="rounded-action border-0 bg-primary-container px-4 py-2 text-on-primary-container hover:bg-primary hover:text-on-primary">Ещё совет</button>
+      </div>
     </header>
     <div id="print-title" class="print-only font-bold" role="heading" aria-level="1"></div>
 
@@ -88,21 +92,30 @@
               <tbody id="items" class="max-xl:block max-xl:w-full"></tbody>
             </table>
           </div>
-          <div class="adjustments grid grid-cols-1 items-start gap-4 sm:grid-cols-[1fr_2fr_1fr] md:grid-cols-[1fr_3fr_1fr]">
-            <div class="min-w-0">
-              <label class="text-label font-semibold">Скидка, %<input id="discount-rate" form="item-form" type="text" inputmode="decimal" value="0" autocomplete="off" aria-describedby="discount-warning"></label>
-              <p id="discount-warning" class="mt-2 text-label text-error!" role="status" hidden>Введите скидку от 0 до 100 %. Сейчас скидка не применяется.</p>
+          <section class="mt-6 print:hidden" aria-labelledby="terms-heading">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 id="terms-heading" class="m-0 text-title">Условия</h3>
+              <button id="toggle-terms" type="button" aria-expanded="true" aria-controls="estimate-terms" class="rounded-action border-0 bg-surface px-4 py-2 text-primary hover:bg-primary-container">Свернуть</button>
             </div>
-            <div class="vat-controls grid-cols-1 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:has-[[hidden]]:grid-cols-1">
-              <label class="text-label font-semibold">Режим НДС<select id="vat-mode" form="item-form"><option value="manual">Ручная ставка</option><option value="export-zero">Экспортные товары — НДС 0 %</option></select></label>
-              <label class="text-label font-semibold" id="vat-rate-control">НДС, %<input id="vat-rate" form="item-form" type="text" inputmode="decimal" value="0" autocomplete="off"></label>
+            <div id="estimate-terms">
+              <div class="adjustments grid grid-cols-1 items-start gap-4 sm:grid-cols-[1fr_2fr_1fr] md:grid-cols-[1fr_3fr_1fr]">
+                <div class="min-w-0">
+                  <label class="text-label font-semibold">Скидка, %<input id="discount-rate" form="item-form" type="text" inputmode="decimal" value="0" autocomplete="off" aria-describedby="discount-warning"></label>
+                  <p id="discount-warning" class="mt-2 text-label text-error!" role="status" hidden>Введите скидку от 0 до 100 %. Сейчас скидка не применяется.</p>
+                </div>
+                <div class="vat-controls grid-cols-1 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:has-[[hidden]]:grid-cols-1">
+                  <label class="text-label font-semibold">Режим НДС<select id="vat-mode" form="item-form"><option value="manual">Ручная ставка</option><option value="export-zero">Экспортные товары — НДС 0 %</option></select></label>
+                  <label class="text-label font-semibold" id="vat-rate-control">НДС, %<input id="vat-rate" form="item-form" type="text" inputmode="decimal" value="0" autocomplete="off"></label>
+                </div>
+                <label class="text-label font-semibold">Валюта<select id="currency" form="item-form"><option value="₸">₸</option><option value="₽">₽</option><option value="$">$</option><option value="€">€</option></select></label>
+              </div>
             </div>
-            <label class="text-label font-semibold">Валюта<select id="currency" form="item-form"><option value="₸">₸</option><option value="₽">₽</option><option value="$">$</option><option value="€">€</option></select></label>
-          </div>
+          </section>
         </section>
         <section class="card comment-card mb-6 rounded-panel bg-surface-container-lowest p-4 md:p-6 shadow-level-1 print:shadow-none" aria-labelledby="comment-heading">
           <h2 class="text-title" id="comment-heading"><label for="comment">Комментарий</label></h2>
-          <textarea id="comment" form="item-form" class="placeholder:text-on-surface-variant" aria-labelledby="comment-heading" rows="4" placeholder="Сроки выполнения, условия оплаты и другие договорённости"></textarea>
+          <textarea id="comment" maxlength="200" aria-describedby="comment-count" form="item-form" class="placeholder:text-on-surface-variant" aria-labelledby="comment-heading" rows="4" placeholder="Сроки выполнения, условия оплаты и другие договорённости"></textarea>
+          <p id="comment-count" class="text-right text-label print:hidden">0 / 200</p>
           <p id="print-comment" class="print-only"></p>
         </section>
       </div>

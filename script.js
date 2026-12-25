@@ -45,6 +45,65 @@ let restoringDraft = true;
 let copyTimer;
 let copyAttempt = 0;
 
+const tips = [
+  "Укажите срок действия цен, чтобы клиент знал, до какого дня действует предложение.",
+  "Разделите материалы и работу на отдельные позиции, чтобы клиент видел стоимость каждого этапа.",
+  "Проверьте единицы измерения. Цена за час и цена за всю услугу могут сильно отличаться.",
+  "Уточните в комментарии, входит ли доставка в стоимость.",
+  "Перед отправкой проверьте валюту и ставку НДС.",
+  "Запишите размер предоплаты и дату окончательного расчёта."
+];
+let tipIndex = 0;
+const tipOutput = document.getElementById("estimate-tip");
+const commentCount = document.getElementById("comment-count");
+const termsButton = document.getElementById("toggle-terms");
+const terms = document.getElementById("estimate-terms");
+
+// Выбирает приветствие по местному времени и первый случайный совет.
+function showGreeting() {
+  const hour = new Date().getHours();
+  const greeting = document.getElementById("greeting");
+  if (hour < 12) {
+    greeting.textContent = "Доброе утро!";
+  } else if (hour < 18) {
+    greeting.textContent = "Добрый день!";
+  } else {
+    greeting.textContent = "Добрый вечер!";
+  }
+  tipIndex = Math.floor(Math.random() * tips.length);
+  tipOutput.textContent = tips[tipIndex];
+}
+
+// Показывает следующий совет и возвращается к первому после последнего.
+function showNextTip() {
+  tipIndex += 1;
+  if (tipIndex === tips.length) {
+    tipIndex = 0;
+  }
+  tipOutput.textContent = tips[tipIndex];
+}
+
+// Обновляет счётчик по фактической длине комментария.
+function updateCommentCount() {
+  commentCount.textContent = draftFields.comment.value.length + " / " + draftFields.comment.maxLength;
+}
+
+// Меняет видимость условий, подпись кнопки и состояние для экранных дикторов.
+function toggleTerms() {
+  terms.hidden = !terms.hidden;
+  termsButton.setAttribute("aria-expanded", String(!terms.hidden));
+  if (terms.hidden) {
+    termsButton.textContent = "Развернуть";
+  } else {
+    termsButton.textContent = "Свернуть";
+  }
+}
+
+showGreeting();
+document.getElementById("next-tip").addEventListener("click", showNextTip);
+draftFields.comment.addEventListener("input", updateCommentCount);
+termsButton.addEventListener("click", toggleTerms);
+
 // Преобразует ввод с пробелами и десятичной запятой в число.
 function parseNumber(value) {
   const normalized = value.trim().replace(/[\s\u00a0\u202f]/g, "").replace(",", ".");
@@ -317,6 +376,7 @@ function restoreDraft() {
 if (!restoreDraft()) {
   setToday();
 }
+updateCommentCount();
 restoringDraft = false;
 recalculate();
 
@@ -357,6 +417,7 @@ document.querySelector("#new-estimate").addEventListener("click", () => {
   document.querySelector("#print-comment").textContent = "";
   clearCopyFeedback();
   resetItemFields();
+  updateCommentCount();
   restoringDraft = false;
   recalculate();
   saveDraft();
