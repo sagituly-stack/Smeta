@@ -51,38 +51,58 @@
             <label class="text-label font-semibold">От кого<input name="sender" type="text" placeholder="Ваше имя или компания"></label>
             <label class="text-label font-semibold">Для кого<input name="recipient" type="text" placeholder="Имя клиента или компания"></label>
             <label class="text-label font-semibold">Номер сметы<input name="estimate-number" type="text" placeholder="Например, 001"></label>
-            <label class="text-label font-semibold">Дата<input id="estimate-date" name="estimate-date" type="date"></label>
+            <label class="text-label font-semibold">Дата<input id="estimate-date" form="item-form" name="estimate-date" type="date"></label>
           </div>
         </section>
 
         <section class="card positions min-w-0 break-words mb-6 rounded-panel bg-surface-container-lowest p-4 md:p-6 shadow-level-1 print:shadow-none" aria-labelledby="positions-heading">
           <h2 class="text-title" id="positions-heading">Позиции</h2>
-          <table class="max-xl:block xl:[&_td]:px-1 xl:[&_td]:py-2 xl:[&_td]:border-0 xl:[&_td]:border-t xl:[&_td]:border-solid xl:[&_td]:border-outline-variant">
-            <caption class="visually-hidden">Позиции сметы с автоматическим расчётом суммы</caption>
-            <thead class="max-xl:hidden print:table-header-group"><tr>
-              <th scope="col">Наименование</th><th scope="col">Количество</th>
-              <th scope="col">Единица</th><th scope="col" id="price-heading">Цена, ₸</th>
-              <th scope="col" class="amount-heading">Сумма</th>
-              <th scope="col"><span class="visually-hidden">Удаление</span></th>
-            </tr></thead>
-            <tbody id="items" class="max-xl:block max-xl:w-full"></tbody>
-          </table>
-          <button id="add-item" class="border border-solid transition-colors rounded-action px-6 py-2 border-primary max-sm:w-full bg-surface-container-lowest text-primary hover:bg-primary-container add-button" type="button">+ Добавить позицию</button>
+          <form id="item-form" class="mb-6 grid min-w-0 grid-cols-2 items-start gap-4 sm:grid-cols-[2fr_1fr_1.3fr] print:hidden" aria-label="Добавление позиции" novalidate>
+            <div class="col-span-2 min-w-0 sm:col-span-1">
+              <label class="text-label font-semibold" for="item-name">Наименование</label>
+              <input id="item-name" class="mt-2" type="text" placeholder="Товар или услуга" aria-describedby="item-name-error" required>
+              <p id="item-name-error" class="text-label text-error!" role="status"></p>
+            </div>
+            <div class="min-w-0">
+              <label class="text-label font-semibold" for="item-quantity">Количество</label>
+              <input id="item-quantity" class="mt-2" type="number" min="0" step="any" inputmode="decimal" value="1" aria-describedby="item-quantity-error" required>
+              <p id="item-quantity-error" class="text-label text-error!" role="status"></p>
+            </div>
+            <div class="min-w-0">
+              <label id="item-price-label" class="text-label font-semibold" for="item-price">Цена, ₸</label>
+              <input id="item-price" class="mt-2" type="number" min="0" step="any" inputmode="decimal" placeholder="15 000" aria-describedby="item-price-error" required>
+              <p id="item-price-error" class="text-label text-error!" role="status"></p>
+            </div>
+            <button id="add-item" class="add-button col-span-full rounded-action border-0 bg-primary px-6 py-2 text-on-primary hover:bg-on-primary-container sm:justify-self-start" type="submit">+ Добавить позицию</button>
+          </form>
+          <p id="empty-items" class="text-label print:hidden">Пока нет позиций. Добавьте товар или услугу выше.</p>
+          <div id="item-list" hidden>
+            <table class="max-xl:block xl:[&_td]:px-1 xl:[&_td]:py-2 xl:[&_td]:border-0 xl:[&_td]:border-t xl:[&_td]:border-solid xl:[&_td]:border-outline-variant">
+              <caption class="visually-hidden">Позиции сметы с автоматическим расчётом суммы</caption>
+              <thead class="max-xl:hidden print:table-header-group"><tr>
+                <th scope="col">Наименование</th><th scope="col">Количество</th>
+                <th scope="col">Единица</th><th scope="col" id="price-heading">Цена, ₸</th>
+                <th scope="col" class="amount-heading">Сумма</th>
+                <th scope="col"><span class="visually-hidden">Удаление</span></th>
+              </tr></thead>
+              <tbody id="items" class="max-xl:block max-xl:w-full"></tbody>
+            </table>
+          </div>
           <div class="adjustments grid grid-cols-1 items-start gap-4 sm:grid-cols-[1fr_2fr_1fr] md:grid-cols-[1fr_3fr_1fr]">
             <div class="min-w-0">
-              <label class="text-label font-semibold">Скидка, %<input id="discount-rate" type="text" inputmode="decimal" value="0" autocomplete="off" aria-describedby="discount-warning"></label>
+              <label class="text-label font-semibold">Скидка, %<input id="discount-rate" form="item-form" type="text" inputmode="decimal" value="0" autocomplete="off" aria-describedby="discount-warning"></label>
               <p id="discount-warning" class="mt-2 text-label text-error!" role="status" hidden>Введите скидку от 0 до 100 %. Сейчас скидка не применяется.</p>
             </div>
             <div class="vat-controls grid-cols-1 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:has-[[hidden]]:grid-cols-1">
-              <label class="text-label font-semibold">Режим НДС<select id="vat-mode"><option value="manual">Ручная ставка</option><option value="export-zero">Экспортные товары — НДС 0 %</option></select></label>
-              <label class="text-label font-semibold" id="vat-rate-control">НДС, %<input id="vat-rate" type="text" inputmode="decimal" value="0" autocomplete="off"></label>
+              <label class="text-label font-semibold">Режим НДС<select id="vat-mode" form="item-form"><option value="manual">Ручная ставка</option><option value="export-zero">Экспортные товары — НДС 0 %</option></select></label>
+              <label class="text-label font-semibold" id="vat-rate-control">НДС, %<input id="vat-rate" form="item-form" type="text" inputmode="decimal" value="0" autocomplete="off"></label>
             </div>
-            <label class="text-label font-semibold">Валюта<select id="currency"><option value="₸">₸</option><option value="₽">₽</option><option value="$">$</option><option value="€">€</option></select></label>
+            <label class="text-label font-semibold">Валюта<select id="currency" form="item-form"><option value="₸">₸</option><option value="₽">₽</option><option value="$">$</option><option value="€">€</option></select></label>
           </div>
         </section>
         <section class="card comment-card mb-6 rounded-panel bg-surface-container-lowest p-4 md:p-6 shadow-level-1 print:shadow-none" aria-labelledby="comment-heading">
           <h2 class="text-title" id="comment-heading"><label for="comment">Комментарий</label></h2>
-          <textarea id="comment" class="placeholder:text-on-surface-variant" aria-labelledby="comment-heading" rows="4" placeholder="Сроки выполнения, условия оплаты и другие договорённости"></textarea>
+          <textarea id="comment" form="item-form" class="placeholder:text-on-surface-variant" aria-labelledby="comment-heading" rows="4" placeholder="Сроки выполнения, условия оплаты и другие договорённости"></textarea>
           <p id="print-comment" class="print-only"></p>
         </section>
       </div>

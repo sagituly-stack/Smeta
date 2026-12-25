@@ -26,7 +26,6 @@ th:first-child { padding-left: 0; }
 .row-amount { font-weight: 600; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 .remove-cell { text-align: right; }
 .remove-button { width: 44px; padding: 0; font-size: 19px; }
-.add-button { margin-top: 16px; }
 .adjustments { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--color-outline-variant); }
 .vat-controls { display: grid; gap: 12px; align-content: start; min-width: 0; }
 .vat-controls [hidden] { display: none; }

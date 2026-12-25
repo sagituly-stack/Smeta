@@ -2,7 +2,13 @@
 
 const items = document.querySelector("#items");
 const template = document.querySelector("#item-template");
-const addButton = document.querySelector("#add-item");
+const itemForm = document.querySelector("#item-form");
+const itemName = document.querySelector("#item-name");
+const itemQuantity = document.querySelector("#item-quantity");
+const itemPrice = document.querySelector("#item-price");
+const itemPriceLabel = document.querySelector("#item-price-label");
+const itemList = document.querySelector("#item-list");
+const emptyItems = document.querySelector("#empty-items");
 const totalOutput = document.querySelector("#total");
 const amountInWordsOutput = document.querySelector("#amount-in-words");
 const dateInput = document.querySelector("#estimate-date");
@@ -39,22 +45,34 @@ let restoringDraft = true;
 let copyTimer;
 let copyAttempt = 0;
 
+// Преобразует ввод с пробелами и десятичной запятой в число.
 function parseNumber(value) {
   const normalized = value.trim().replace(/[\s\u00a0\u202f]/g, "").replace(",", ".");
   if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(normalized)) return 0;
   const number = Number(normalized);
-  return Number.isFinite(number) ? number : 0;
+  if (Number.isNaN(number) || !Number.isFinite(number)) return 0;
+  return number;
 }
 
+// Округляет денежную сумму до целых единиц.
 function safeMoney(value) {
   if (!Number.isFinite(value)) return 0;
   return Math.round(value);
 }
 
+// Форматирует сумму с разделителями тысяч и валютой.
 function formatMoney(value) {
   return `${moneyFormatter.format(safeMoney(value)).replace(/[\u00a0\u202f]/g, " ")} ${currencyInput.value}`;
 }
 
+const priceFormatter = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 15 });
+
+// Сохраняет дробную часть цены за единицу в сообщении и печатной версии.
+function formatUnitPrice(price) {
+  return priceFormatter.format(price).replace(/[\u00a0\u202f]/g, " ") + " " + currencyInput.value;
+}
+
+// Записывает положительную сумму в тенге русскими словами.
 function amountInWords(amount) {
   if (!Number.isInteger(amount) || amount <= 0 || amount > 999999999) return "";
   const units = ["", "один", "два", "три", "четыре", "пять", "шесть", "семь", "восемь", "девять"];
@@ -86,11 +104,13 @@ function amountInWords(amount) {
   return text[0].toUpperCase() + text.slice(1);
 }
 
+// Обновляет сумму и видимость строки сводки.
 function showSummaryAmount(name, amount) {
   document.querySelector(`#${name}-amount`).textContent = formatMoney(amount);
   document.querySelector(`#${name}-row`).hidden = amount === 0;
 }
 
+// Пересчитывает итог по введённому курсу.
 function updateExchange(payable) {
   const target = exchangeCurrencyInput.value;
   const source = currencyInput.value;
@@ -106,9 +126,13 @@ function updateExchange(payable) {
     ? `${exchangeFormatter.format(converted).replace(/[\u00a0\u202f]/g, " ")} ${target}` : `0,00 ${target}`;
 }
 
+// Обновляет суммы позиций, итог и текст для WhatsApp.
 function recalculate() {
   let total = 0;
   const priceLabel = `Цена, ${currencyInput.value}`;
+  itemPriceLabel.textContent = priceLabel;
+  itemList.hidden = items.rows.length === 0;
+  emptyItems.hidden = !itemList.hidden;
   priceHeading.textContent = priceLabel;
   for (const row of items.rows) {
     const quantity = parseNumber(row.querySelector(".item-quantity").value);
@@ -133,6 +157,7 @@ function recalculate() {
   subtotalOutput.textContent = formatMoney(total);
   showSummaryAmount("discount", discount);
   showSummaryAmount("discounted", discounted);
+  document.querySelector("#discounted-row").hidden = discount === 0;
   showSummaryAmount("vat", vat);
   document.querySelector("#vat-summary-label").textContent = exportZero ? "НДС 0 % (экспортные товары)" : "НДС";
   if (exportZero) document.querySelector("#vat-row").hidden = false;
@@ -151,6 +176,7 @@ function recalculate() {
   document.querySelector("#share-text").value = buildShareText();
 }
 
+// Добавляет редактируемую строку в таблицу сметы.
 function addItem(focus = true, values = {}) {
   const row = template.content.firstElementChild.cloneNode(true);
   for (const [key, selector] of Object.entries(itemFields)) {
@@ -163,21 +189,67 @@ function addItem(focus = true, values = {}) {
   saveDraft();
 }
 
-addButton.addEventListener("click", () => addItem());
+// Показывает ошибку под полем и связывает её с состоянием поля.
+function setFieldError(field, message) {
+  document.getElementById(field.id + "-error").textContent = message;
+  field.setAttribute("aria-invalid", String(message !== ""));
+}
+
+// Очищает только поля позиции, сохраняя общие параметры сметы.
+function resetItemFields() {
+  itemName.value = "";
+  itemQuantity.value = "1";
+  itemPrice.value = "";
+  for (const field of [itemName, itemQuantity, itemPrice]) setFieldError(field, "");
+  itemName.focus();
+}
+
+// Проверяет введённую позицию и добавляет её в редактируемый список.
+function submitItem(event) {
+  event.preventDefault();
+  const name = itemName.value.trim();
+  const quantity = Number(itemQuantity.value.trim());
+  const price = Number(itemPrice.value.trim());
+  if (!name) {
+    setFieldError(itemName, "Введите наименование.");
+    itemName.focus();
+  } else if (Number.isNaN(quantity) || !Number.isFinite(quantity) || quantity <= 0) {
+    setFieldError(itemQuantity, "Введите количество больше нуля.");
+    itemQuantity.focus();
+  } else if (!itemPrice.value.trim() || Number.isNaN(price) || !Number.isFinite(price) || price < 0) {
+    setFieldError(itemPrice, "Введите цену от нуля.");
+    itemPrice.focus();
+  } else if (!Number.isFinite(quantity * price)) {
+    setFieldError(itemPrice, "Сумма слишком велика. Проверьте цену и количество.");
+    itemPrice.focus();
+  } else {
+    addItem(false, { name, quantity: itemQuantity.value, price: itemPrice.value, unit: "шт" });
+    resetItemFields();
+  }
+}
+
+itemForm.addEventListener("submit", submitItem);
+for (const field of [itemName, itemQuantity, itemPrice]) {
+  // Убирает сообщение при исправлении поля.
+  field.addEventListener("input", () => setFieldError(field, ""));
+}
 discountInput.addEventListener("input", recalculate);
 vatInput.addEventListener("input", recalculate);
 vatModeInput.addEventListener("change", recalculate);
 prepaymentInput.addEventListener("input", recalculate);
+// Сбрасывает курс после смены валюты пересчёта.
 exchangeCurrencyInput.addEventListener("change", () => {
   exchangeRateInput.value = "";
   recalculate();
 });
 exchangeRateInput.addEventListener("input", recalculate);
+// Обновляет подписи и расчёты в выбранной валюте.
 currencyInput.addEventListener("change", () => {
   exchangeRateInput.value = "";
   recalculate();
 });
 items.addEventListener("input", recalculate);
+// Удаляет выбранную позицию и возвращает фокус в список.
 items.addEventListener("click", (event) => {
   const button = event.target.closest(".remove-button");
   if (!button) return;
@@ -187,8 +259,9 @@ items.addEventListener("click", (event) => {
   recalculate();
   saveDraft();
   if (nextRow) nextRow.querySelector(".item-name").focus();
-  else addButton.focus();
+  else itemName.focus();
 });
+// Добавляет строку по Enter в конце таблицы.
 items.addEventListener("keydown", (event) => {
   if (event.key !== "Enter" || event.isComposing || event.repeat) return;
   if (!event.target.matches("input")) return;
@@ -197,12 +270,13 @@ items.addEventListener("keydown", (event) => {
   addItem();
 });
 
+// Устанавливает текущую дату в местном часовом поясе.
 function setToday() {
-  // Use the local calendar date, without shifting it through UTC.
   const today = new Date();
   dateInput.value = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
 }
 
+// Сохраняет черновик в браузере.
 function saveDraft() {
   if (restoringDraft) return;
   try {
@@ -217,11 +291,12 @@ function saveDraft() {
   }
 }
 
+// Проверяет данные сохранённой сметы и восстанавливает её поля.
 function restoreDraft() {
   try {
     const saved = JSON.parse(localStorage.getItem(draftKey));
     if (!saved || saved.version !== 1 || !saved.fields || !Array.isArray(saved.positions)) return false;
-    // Older drafts have no prepayment field; keep all their existing data.
+    // Дополняем старые черновики недостающими полями.
     if (saved.fields.prepayment === undefined) saved.fields.prepayment = "0";
     if (saved.fields.vatMode === undefined) saved.fields.vatMode = "manual";
     if (saved.fields.exchangeCurrency === undefined) saved.fields.exchangeCurrency = "USD";
@@ -241,24 +316,26 @@ function restoreDraft() {
 
 if (!restoreDraft()) {
   setToday();
-  addItem(false);
 }
 restoringDraft = false;
 recalculate();
 
 for (const eventName of ["input", "change"]) {
+  // Сохраняет изменения полей сметы.
   document.addEventListener(eventName, event => {
     if (event.target.matches(".details-grid input, #comment")) recalculate();
     if (event.target.matches(".details-grid input, .adjustments input, .adjustments select, .exchange-controls input, .exchange-controls select, #items input, #items select, #comment, #prepayment")) saveDraft();
   });
 }
 
+// Сбрасывает сообщение о предыдущем копировании.
 function clearCopyFeedback() {
   copyAttempt++;
   clearTimeout(copyTimer);
   document.querySelector("#copy-status").textContent = "";
 }
 
+// Создаёт новую смету после подтверждения.
 document.querySelector("#new-estimate").addEventListener("click", () => {
   if (!window.confirm("Создать новую смету? Текущий черновик будет очищен.")) return;
   const number = draftFields.number.value.trim();
@@ -279,12 +356,13 @@ document.querySelector("#new-estimate").addEventListener("click", () => {
   document.querySelector("#print-title").textContent = "";
   document.querySelector("#print-comment").textContent = "";
   clearCopyFeedback();
-  addItem();
+  resetItemFields();
   restoringDraft = false;
   recalculate();
   saveDraft();
 });
 
+// Собирает текст сметы для WhatsApp.
 function buildShareText() {
   const date = dateInput.value ? dateInput.value.split("-").reverse().join(".") : "—";
   const lines = [`Смета № ${draftFields.number.value.trim() || "—"} от ${date}`];
@@ -297,7 +375,7 @@ function buildShareText() {
     const unit = row.querySelector(".item-unit").value;
     const price = parseNumber(row.querySelector(".item-price").value);
     const amount = row.querySelector(".item-amount").textContent;
-    lines.push(`• ${name} — ${quantity} ${unit} × ${formatMoney(price)} = ${amount}`);
+    lines.push(`• ${name} — ${quantity} ${unit} × ${formatUnitPrice(price)} = ${amount}`);
   }
   lines.push("", `Сумма: ${subtotalOutput.textContent}`);
   for (const [key, label] of [["discount", "Скидка"], ["discounted", "Сумма со скидкой"], ["vat", document.querySelector("#vat-summary-label").textContent]]) {
@@ -316,6 +394,7 @@ function buildShareText() {
   return lines.join("\n");
 }
 
+// Копирует смету или выделяет её текст для ручного копирования.
 document.querySelector("#copy-whatsapp").addEventListener("click", async () => {
   clearCopyFeedback();
   const attempt = copyAttempt;
@@ -337,17 +416,18 @@ document.querySelector("#copy-whatsapp").addEventListener("click", async () => {
   }
 });
 
+// Готовит текстовые значения для печати и PDF.
 function preparePrint() {
   recalculate();
   const number = document.querySelector('[name="estimate-number"]').value.trim();
   const date = dateInput.value ? dateInput.value.split("-").reverse().join(".") : "—";
   document.querySelector("#print-title").textContent = `Смета № ${number || "—"} от ${date}`;
 
-  // Text copies wrap long values on paper instead of clipping them inside inputs.
+  // На бумаге длинные значения переносятся на новую строку.
   for (const field of document.querySelectorAll(".details-grid input, #items input, #items select")) {
     let value = field.value;
     if (field === dateInput) value = date;
-    if (field.matches(".item-price")) value = formatMoney(parseNumber(value));
+    if (field.matches(".item-price")) value = formatUnitPrice(parseNumber(value));
     if (field.matches(".item-quantity")) value = String(parseNumber(value));
     let copy = field.nextElementSibling;
     if (!copy || !copy.classList.contains("print-value")) {
@@ -361,6 +441,7 @@ function preparePrint() {
   document.querySelector("#print-comment").textContent = document.querySelector("#comment").value;
 }
 
+// Открывает диалог печати для сохранения PDF.
 document.querySelector("#save-pdf").addEventListener("click", () => {
   preparePrint();
   window.print();
