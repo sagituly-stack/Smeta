@@ -55,7 +55,10 @@
             <label class="text-label font-semibold">От кого<input name="sender" type="text" placeholder="Ваше имя или компания"></label>
             <label class="text-label font-semibold">Для кого<input name="recipient" type="text" placeholder="Имя клиента или компания"></label>
             <label class="text-label font-semibold">Номер сметы<input name="estimate-number" type="text" placeholder="Например, 001"></label>
-            <label class="text-label font-semibold">Дата<input id="estimate-date" form="item-form" name="estimate-date" type="date"></label>
+            <div class="min-w-0">
+              <label class="text-label font-semibold">Дата<input id="estimate-date" form="item-form" name="estimate-date" type="date" aria-describedby="estimate-date-error"></label>
+              <p id="estimate-date-error" class="text-label text-error! print:hidden" role="status"></p>
+            </div>
           </div>
         </section>
 
@@ -69,12 +72,12 @@
             </div>
             <div class="min-w-0">
               <label class="text-label font-semibold" for="item-quantity">Количество</label>
-              <input id="item-quantity" class="mt-2" type="number" min="0" step="any" inputmode="decimal" value="1" aria-describedby="item-quantity-error" required>
+              <input id="item-quantity" class="mt-2" type="text" min="1" inputmode="numeric" value="1" aria-describedby="item-quantity-error" required>
               <p id="item-quantity-error" class="text-label text-error!" role="status"></p>
             </div>
             <div class="min-w-0">
               <label id="item-price-label" class="text-label font-semibold" for="item-price">Цена, ₸</label>
-              <input id="item-price" class="mt-2" type="number" min="0" step="any" inputmode="decimal" placeholder="15 000" aria-describedby="item-price-error" required>
+              <input id="item-price" class="mt-2" type="text" min="0" inputmode="decimal" placeholder="15000" aria-describedby="item-price-error" required>
               <p id="item-price-error" class="text-label text-error!" role="status"></p>
             </div>
             <button id="add-item" class="add-button col-span-full rounded-action border-0 bg-primary px-6 py-2 text-on-primary hover:bg-on-primary-container sm:justify-self-start" type="submit">+ Добавить позицию</button>
@@ -114,7 +117,8 @@
         </section>
         <section class="card comment-card mb-6 rounded-panel bg-surface-container-lowest p-4 md:p-6 shadow-level-1 print:shadow-none" aria-labelledby="comment-heading">
           <h2 class="text-title" id="comment-heading"><label for="comment">Комментарий</label></h2>
-          <textarea id="comment" maxlength="200" aria-describedby="comment-count" form="item-form" class="placeholder:text-on-surface-variant" aria-labelledby="comment-heading" rows="4" placeholder="Сроки выполнения, условия оплаты и другие договорённости"></textarea>
+          <textarea id="comment" maxlength="200" aria-describedby="comment-count comment-error" form="item-form" class="placeholder:text-on-surface-variant" aria-labelledby="comment-heading" rows="4" placeholder="Сроки выполнения, условия оплаты и другие договорённости"></textarea>
+          <p id="comment-error" class="text-label text-error! print:hidden" role="status"></p>
           <p id="comment-count" class="text-right text-label print:hidden">0 / 200</p>
           <p id="print-comment" class="print-only"></p>
         </section>

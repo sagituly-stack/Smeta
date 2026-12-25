@@ -263,34 +263,105 @@ function resetItemFields() {
   itemName.focus();
 }
 
-// Проверяет введённую позицию и добавляет её в редактируемый список.
+// Проверяет дату по местному календарю без учёта времени суток.
+function validateEstimateDate(field) {
+  if (field.validity.badInput) return "Введите корректную дату.";
+  if (!field.value) return "";
+  const today = new Date();
+  const todayValue = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  if (Number.isNaN(field.valueAsNumber)) return "Введите корректную дату.";
+  if (field.valueAsNumber > todayValue) return "Дата не может быть в будущем.";
+  return "";
+}
+
+// Проверяет длину названия без пробелов по краям.
+function validateItemName(field) {
+  const name = field.value.trim();
+  if (!name) return "Введите наименование.";
+  if (name.length > 120) return "Наименование должно содержать не более 120 символов.";
+  return "";
+}
+
+// Принимает только целое количество в допустимом диапазоне.
+function validateItemQuantity(field) {
+  const text = field.value.trim();
+  if (!text) return "Введите количество.";
+  const quantity = Number(text);
+  if (!/^\d+$/.test(text) || Number.isNaN(quantity) || !Number.isInteger(quantity) ||
+      quantity < 1 || quantity > 100000) {
+    return "Введите целое число от 1 до 100 000.";
+  }
+  return "";
+}
+
+// Проверяет запись цены до округления и отдельно объясняет ошибку с запятой.
+function validateItemPrice(field) {
+  const text = field.value.trim();
+  if (!text) return "Введите цену.";
+  if (text.includes(",")) return "Введите число через точку, например 15000";
+  const price = Number(text);
+  if (!/^[-+]{0,1}(\d+(\.\d*){0,1}|\.\d+)$/.test(text) || Number.isNaN(price) || !Number.isFinite(price)) {
+    return "Введите корректную цену.";
+  }
+  if (price <= 0) return "Цена должна быть больше нуля.";
+  if (price > 100000000) return "Цена не должна превышать 100 000 000.";
+  return "";
+}
+
+// Считает все символы так же, как счётчик под комментарием.
+function validateComment(field) {
+  if (field.value.length > field.maxLength) return "Комментарий должен содержать не более 200 символов.";
+  return "";
+}
+
+const itemValidators = new Map([
+  [dateInput, validateEstimateDate],
+  [itemName, validateItemName],
+  [itemQuantity, validateItemQuantity],
+  [itemPrice, validateItemPrice],
+  [draftFields.comment, validateComment]
+]);
+
+// Обновляет только уже показанную ошибку изменённого поля.
+function recheckItemField(event) {
+  const field = event.currentTarget;
+  if (field.getAttribute("aria-invalid") !== "true") return;
+  const validate = itemValidators.get(field);
+  setFieldError(field, validate(field));
+}
+
+// Показывает все ошибки и возвращает первое неверное поле в порядке страницы.
+function validateItemForm() {
+  let firstInvalidField = null;
+  for (const [field, validate] of itemValidators) {
+    const message = validate(field);
+    setFieldError(field, message);
+    if (message && firstInvalidField === null) firstInvalidField = field;
+  }
+  return firstInvalidField;
+}
+
+// Добавляет ровно одну позицию после успешной проверки всей формы.
 function submitItem(event) {
   event.preventDefault();
-  const name = itemName.value.trim();
-  const quantity = Number(itemQuantity.value.trim());
-  const price = Number(itemPrice.value.trim());
-  if (!name) {
-    setFieldError(itemName, "Введите наименование.");
-    itemName.focus();
-  } else if (Number.isNaN(quantity) || !Number.isFinite(quantity) || quantity <= 0) {
-    setFieldError(itemQuantity, "Введите количество больше нуля.");
-    itemQuantity.focus();
-  } else if (!itemPrice.value.trim() || Number.isNaN(price) || !Number.isFinite(price) || price < 0) {
-    setFieldError(itemPrice, "Введите цену от нуля.");
-    itemPrice.focus();
-  } else if (!Number.isFinite(quantity * price)) {
-    setFieldError(itemPrice, "Сумма слишком велика. Проверьте цену и количество.");
-    itemPrice.focus();
+  const firstInvalidField = validateItemForm();
+  if (firstInvalidField !== null) {
+    firstInvalidField.focus();
   } else {
-    addItem(false, { name, quantity: itemQuantity.value, price: itemPrice.value, unit: "шт" });
+    addItem(false, {
+      name: itemName.value.trim(),
+      quantity: itemQuantity.value.trim(),
+      price: itemPrice.value.trim(),
+      unit: "шт"
+    });
     resetItemFields();
   }
 }
 
 itemForm.addEventListener("submit", submitItem);
-for (const field of [itemName, itemQuantity, itemPrice]) {
-  // Убирает сообщение при исправлении поля.
-  field.addEventListener("input", () => setFieldError(field, ""));
+for (const field of itemValidators.keys()) {
+  field.addEventListener("input", recheckItemField);
+  field.addEventListener("change", recheckItemField);
 }
 discountInput.addEventListener("input", recalculate);
 vatInput.addEventListener("input", recalculate);
@@ -320,13 +391,13 @@ items.addEventListener("click", (event) => {
   if (nextRow) nextRow.querySelector(".item-name").focus();
   else itemName.focus();
 });
-// Добавляет строку по Enter в конце таблицы.
+// Возвращает фокус к форме добавления по Enter в конце таблицы.
 items.addEventListener("keydown", (event) => {
   if (event.key !== "Enter" || event.isComposing || event.repeat) return;
   if (!event.target.matches("input")) return;
   if (event.target.closest("tr") !== items.lastElementChild) return;
   event.preventDefault();
-  addItem();
+  itemName.focus();
 });
 
 // Устанавливает текущую дату в местном часовом поясе.
@@ -416,6 +487,8 @@ document.querySelector("#new-estimate").addEventListener("click", () => {
   document.querySelector("#print-title").textContent = "";
   document.querySelector("#print-comment").textContent = "";
   clearCopyFeedback();
+  setFieldError(dateInput, "");
+  setFieldError(draftFields.comment, "");
   resetItemFields();
   updateCommentCount();
   restoringDraft = false;
